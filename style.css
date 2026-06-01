@@ -1,0 +1,325 @@
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:          #b7b7d4;
+  --surface:     #12121c;
+  --surface2:    #1a1a28;
+  --border:      #2a2a42;
+  --cyan:        #00f5ff;
+  --cyan-dim:    #00c4cc;
+  --magenta:     #ff00aa;
+  --gold:        #ffd700;
+  --num-bg:      #1e1e2e;
+  --num-hover:   #2a2a3e;
+  --func-bg:     #252538;
+  --func-hover:  #32324e;
+  --op-bg:       #0d3d4d;
+  --op-hover:    #145a6e;
+  --op-active:   #00f5ff;
+  --eq-bg:       linear-gradient(135deg, #00f5ff 0%, #ff00aa 100%);
+  --text:        #e8e8ff;
+  --text-dim:    #8888aa;
+  --radius:      16px;
+  --radius-sm:   10px;
+  --shadow-cyan: 0 0 20px rgba(0,245,255,0.35);
+  --shadow-mag:  0 0 20px rgba(255,0,170,0.35);
+  --font-ui:     'Orbitron', sans-serif;
+  --font-mono:   'Share Tech Mono', monospace;
+}
+
+body {
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-ui);
+  overflow: hidden;
+}
+
+/* ── Scene / Orbs ── */
+.scene {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+}
+
+.glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.18;
+  animation: pulse-orb 6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.orb-1 {
+  width: 420px; height: 420px;
+  background: var(--cyan);
+  top: -60px; left: -80px;
+}
+.orb-2 {
+  width: 380px; height: 380px;
+  background: var(--magenta);
+  bottom: -60px; right: -80px;
+  animation-delay: -3s;
+}
+
+@keyframes pulse-orb {
+  from { transform: scale(1);   opacity: 0.16; }
+  to   { transform: scale(1.2); opacity: 0.26; }
+}
+
+/* ── Calculator Shell ── */
+.calculator {
+  width: 340px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 22px 20px 26px;
+  box-shadow:
+    0 0 0 1px rgba(0,245,255,0.08),
+    0 30px 80px rgba(0,0,0,0.8),
+    inset 0 1px 0 rgba(255,255,255,0.06);
+  position: relative;
+  animation: float 5s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
+
+/* ── Header ── */
+.calc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding: 0 4px;
+}
+
+.brand {
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 0.4em;
+  color: var(--cyan);
+  text-shadow: var(--shadow-cyan);
+}
+
+.led-dots {
+  display: flex;
+  gap: 6px;
+}
+.led {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  display: block;
+}
+.led.red    { background: #ff5f57; box-shadow: 0 0 6px #ff5f57; }
+.led.yellow { background: #febc2e; box-shadow: 0 0 6px #febc2e; }
+.led.green  { background: #28c840; box-shadow: 0 0 6px #28c840; }
+
+/* ── Display ── */
+.display-wrap {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px 12px;
+  margin-bottom: 20px;
+  min-height: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.display-wrap::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  opacity: 0.6;
+}
+
+.display-expression {
+  font-family: var(--font-mono);
+  font-size: 2.2rem;
+  color: var(--text);
+  word-break: break-all;
+  text-align: right;
+  line-height: 1.1;
+  transition: all 0.2s ease;
+  text-shadow: 0 0 12px rgba(0,245,255,0.2);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.display-result {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--text-dim);
+  text-align: right;
+  min-height: 1.2em;
+  transition: all 0.25s ease;
+  letter-spacing: 0.05em;
+}
+
+.display-expression.pop {
+  animation: pop 0.12s ease;
+}
+@keyframes pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+/* ── Button Grid ── */
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+/* ── Base Button ── */
+.btn {
+  height: 64px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform     0.12s cubic-bezier(0.34,1.56,0.64,1),
+    box-shadow    0.15s ease,
+    background    0.15s ease,
+    color         0.15s ease;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  letter-spacing: 0.02em;
+}
+
+/* Ripple effect */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255,255,255,0.08);
+  transform: scale(0);
+  opacity: 0;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+.btn:active::after {
+  transform: scale(2.5);
+  opacity: 1;
+  transition: 0s;
+}
+
+.btn:active {
+  transform: scale(0.93);
+}
+
+/* ── Number Buttons ── */
+.btn-num {
+  background: var(--num-bg);
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,0.04);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.btn-num:hover {
+  background: var(--num-hover);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+/* ── Function Buttons ── */
+.btn-func {
+  background: var(--func-bg);
+  color: var(--cyan);
+  border: 1px solid rgba(0,245,255,0.12);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4), 0 0 0 0 var(--cyan);
+  text-shadow: 0 0 8px rgba(0,245,255,0.4);
+}
+.btn-func:hover {
+  background: var(--func-hover);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5), 0 0 10px rgba(0,245,255,0.15);
+}
+
+/* ── Operator Buttons ── */
+.btn-op {
+  background: var(--op-bg);
+  color: var(--cyan);
+  border: 1px solid rgba(0,245,255,0.2);
+  font-size: 1.3rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4), 0 0 0 rgba(0,245,255,0);
+  text-shadow: 0 0 10px rgba(0,245,255,0.6);
+}
+.btn-op:hover {
+  background: var(--op-hover);
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5), var(--shadow-cyan);
+  color: #fff;
+}
+.btn-op.active {
+  background: var(--cyan);
+  color: var(--bg);
+  box-shadow: var(--shadow-cyan);
+  text-shadow: none;
+}
+
+/* ── Zero (wide) ── */
+.btn-zero {
+  grid-column: span 2;
+  border-radius: 32px;
+  text-align: left;
+  padding-left: 24px;
+}
+
+/* ── Equals Button ── */
+.btn-equals {
+  background: var(--eq-bg);
+  color: #0a0a0f;
+  border: none;
+  font-size: 1.4rem;
+  box-shadow: 0 4px 20px rgba(0,245,255,0.25), 0 4px 20px rgba(255,0,170,0.15);
+}
+.btn-equals:hover {
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 10px 30px rgba(0,245,255,0.4), 0 10px 30px rgba(255,0,170,0.25);
+  filter: brightness(1.1);
+}
+.btn-equals:active {
+  transform: scale(0.92);
+}
+
+/* ── Error shake ── */
+.calculator.shake {
+  animation: shake 0.4s ease;
+}
+@keyframes shake {
+  0%,100% { transform: translateX(0) translateY(0); }
+  20%      { transform: translateX(-8px) translateY(0); }
+  40%      { transform: translateX(8px) translateY(0); }
+  60%      { transform: translateX(-5px) translateY(0); }
+  80%      { transform: translateX(5px) translateY(0); }
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
